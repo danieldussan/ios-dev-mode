@@ -9,7 +9,7 @@ use idevice::{
 };
 
 use super::DevModeBackend;
-use crate::model::{BackendError, DeviceInfo};
+use crate::model::{AppleSvc, BackendError, DeviceInfo};
 
 pub struct IdeviceBackend {
     timeout: Duration,
@@ -146,6 +146,12 @@ impl DevModeBackend for IdeviceBackend {
             })
         })
         .await
+    }
+
+    async fn diagnose(&self) -> AppleSvc {
+        tokio::task::spawn_blocking(super::apple_svc::query)
+            .await
+            .unwrap_or(AppleSvc::Unknown)
     }
 
     async fn status(&self) -> Result<bool, BackendError> {

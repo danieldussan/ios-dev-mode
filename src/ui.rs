@@ -1,5 +1,5 @@
 use crate::i18n::{Key, Lang, t};
-use crate::model::{AppState, Command, ErrorKind, Phase, Step};
+use crate::model::{AppState, AppleSvc, Command, ErrorKind, Phase, Step};
 use eframe::egui::{self, Align, Color32, Layout, ProgressBar, RichText};
 
 const GREEN: Color32 = Color32::from_rgb(46, 160, 67);
@@ -11,9 +11,10 @@ pub fn main_button(s: &AppState) -> (Key, Option<Command>) {
         AppState::Idle | AppState::Success | AppState::NotNeeded(_) => {
             (Key::BtnVerify, Some(Command::Check))
         }
-        AppState::NoUsbmuxd | AppState::NoDevice | AppState::NotTrusted(_) | AppState::Error(_) => {
-            (Key::BtnRetry, Some(Command::Check))
-        }
+        AppState::NoUsbmuxd(_)
+        | AppState::NoDevice
+        | AppState::NotTrusted(_)
+        | AppState::Error(_) => (Key::BtnRetry, Some(Command::Check)),
         AppState::Ready(_) => (Key::BtnActivate, Some(Command::Activate)),
         AppState::Working(_) => (Key::BtnWorking, None),
         AppState::Waiting(_) => (Key::BtnVerifyNow, Some(Command::Verify)),
@@ -38,12 +39,14 @@ fn header(s: &AppState, lang: Lang) -> (&'static str, &'static str, Color32, Str
     let tr = |k| t(lang, k);
     let (icon, title, color, body) = match s {
         AppState::Idle => ("📱", Key::TitleIdle, gray, tr(Key::BodyIdle).to_string()),
-        AppState::NoUsbmuxd => (
-            "⚠",
-            Key::TitleNoUsbmuxd,
-            RED,
-            tr(Key::BodyNoUsbmuxd).to_string(),
-        ),
+        AppState::NoUsbmuxd(why) => {
+            let (title, body) = match why {
+                AppleSvc::NotInstalled => (Key::TitleAppleMissing, Key::BodyAppleMissing),
+                AppleSvc::Stopped => (Key::TitleAppleStopped, Key::BodyAppleStopped),
+                AppleSvc::Unknown => (Key::TitleNoUsbmuxd, Key::BodyNoUsbmuxd),
+            };
+            ("⚠", title, RED, tr(body).to_string())
+        }
         AppState::NoDevice => (
             "🔌",
             Key::TitleNoDevice,
@@ -268,7 +271,7 @@ mod tests {
             Some(Command::Check)
         );
         for s in [
-            AppState::NoUsbmuxd,
+            AppState::NoUsbmuxd(AppleSvc::Stopped),
             AppState::NoDevice,
             AppState::NotTrusted("x".into()),
             AppState::Error(ErrorKind::Locked),

@@ -114,10 +114,25 @@ strings! {
         "Plug in the cable and unlock the iPhone with your passcode (after a restart it does not respond until then). If nothing changes, install iTunes or Apple Devices from Apple's website. It retries on its own.",
         "Conecte o cabo e desbloqueie o iPhone com seu código (após reiniciar, ele não responde até então). Se continuar igual, instale o iTunes ou o Apple Devices pelo site da Apple. Tenta novamente sozinho."
     ],
-    PopupDesc => [
-        "Conecta el cable y desbloquea el iPhone con tu código (tras un reinicio no responde hasta entonces). Si sigue igual, instala iTunes o Apple Devices desde la web de Apple. La app reintenta sola.",
-        "Plug in the cable and unlock the iPhone with your passcode (after a restart it does not respond until then). If nothing changes, install iTunes or Apple Devices from Apple's website. The app retries on its own.",
-        "Conecte o cabo e desbloqueie o iPhone com seu código (após reiniciar, ele não responde até então). Se continuar igual, instale o iTunes ou o Apple Devices pelo site da Apple. O app tenta novamente sozinho."
+    TitleAppleMissing => [
+        "Falta iTunes o Apple Devices",
+        "iTunes or Apple Devices is missing",
+        "Falta o iTunes ou o Apple Devices"
+    ],
+    BodyAppleMissing => [
+        "Windows necesita los controladores de Apple para ver el iPhone. Instala iTunes o Apple Devices desde la web de Apple, reinicia el PC y toca Reintentar.",
+        "Windows needs Apple's drivers to see the iPhone. Install iTunes or Apple Devices from Apple's website, restart the PC and tap Retry.",
+        "O Windows precisa dos drivers da Apple para ver o iPhone. Instale o iTunes ou o Apple Devices pelo site da Apple, reinicie o PC e toque em Tentar novamente."
+    ],
+    TitleAppleStopped => [
+        "Servicio de Apple detenido",
+        "Apple service is not running",
+        "Serviço da Apple parado"
+    ],
+    BodyAppleStopped => [
+        "iTunes está instalado, pero su servicio «Apple Mobile Device Service» no está activo. Reinicia el PC o abre Servicios (services.msc), inicia ese servicio y toca Reintentar.",
+        "iTunes is installed, but its \"Apple Mobile Device Service\" is not running. Restart the PC or open Services (services.msc), start that service and tap Retry.",
+        "O iTunes está instalado, mas o serviço \"Apple Mobile Device Service\" não está ativo. Reinicie o PC ou abra Serviços (services.msc), inicie esse serviço e toque em Tentar novamente."
     ],
     PopupOpen => ["Abrir página de Apple", "Open Apple's page", "Abrir página da Apple"],
     PopupClose => ["Cerrar", "Close", "Fechar"],

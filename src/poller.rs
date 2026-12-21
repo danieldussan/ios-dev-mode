@@ -59,11 +59,10 @@ async fn pause(
     }
 }
 
-fn check_error(e: &BackendError) -> AppState {
+async fn check_error(b: &dyn DevModeBackend, e: &BackendError) -> AppState {
     match e {
-        BackendError::NoUsbmuxd | BackendError::NoDevice | BackendError::NotTrusted(_) => {
-            AppState::from_error(e)
-        }
+        BackendError::NoUsbmuxd => AppState::NoUsbmuxd(b.diagnose().await),
+        BackendError::NoDevice | BackendError::NotTrusted(_) => AppState::from_error(e),
         other => AppState::Error(ErrorKind::ReadFailed(other.to_string())),
     }
 }
@@ -119,7 +118,9 @@ pub async fn check(
             Err(e @ (BackendError::NoUsbmuxd | BackendError::NoDevice)) => {
                 note(emit, &mut last_err, format!("Check: {e}"));
                 if last_shown.as_ref() != Some(&e) {
-                    state(emit, check_error(&e));
+                    let s = check_error(b, &e).await;
+                    emit(Event::Log(format!("Check: {s:?}")));
+                    state(emit, s);
                     last_shown = Some(e);
                 }
                 if let Err(next) = pause(rx, cfg.tick.max(Duration::from_secs(3)), &mut false).await
@@ -129,7 +130,7 @@ pub async fn check(
             }
             Err(e) => {
                 emit(Event::Log(format!("Check: {e}")));
-                state(emit, check_error(&e));
+                state(emit, check_error(b, &e).await);
                 return None;
             }
         }
@@ -346,7 +347,10 @@ mod tests {
             ..Script::default()
         });
         let s = run_check(&b).await;
-        let n = s.iter().filter(|x| **x == AppState::NoUsbmuxd).count();
+        let n = s
+            .iter()
+            .filter(|x| matches!(x, AppState::NoUsbmuxd(_)))
+            .count();
         assert_eq!(n, 1, "popup state emitted once");
         assert!(matches!(s.last(), Some(AppState::Ready(_))));
     }
@@ -365,7 +369,7 @@ mod tests {
         assert!(s.contains(&w(Phase::Locked)));
         assert!(
             !s.iter()
-                .any(|x| matches!(x, AppState::Error(_) | AppState::NoUsbmuxd))
+                .any(|x| matches!(x, AppState::Error(_) | AppState::NoUsbmuxd(_)))
         );
         assert_eq!(s.last(), Some(&AppState::Success));
     }

@@ -92,10 +92,20 @@ pub enum ErrorKind {
     Backend(String),
 }
 
+/// Why usbmuxd (Apple Mobile Device Service on Windows) does not answer.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AppleSvc {
+    /// No iTunes / Apple Devices drivers on the PC.
+    NotInstalled,
+    /// Installed but not running (stopped, disabled or still starting).
+    Stopped,
+    Unknown,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum AppState {
     Idle,
-    NoUsbmuxd,
+    NoUsbmuxd(AppleSvc),
     NoDevice,
     NotTrusted(String),
     /// iOS version string, major < 16
@@ -112,7 +122,7 @@ pub enum AppState {
 impl AppState {
     pub fn from_error(e: &BackendError) -> Self {
         match e {
-            BackendError::NoUsbmuxd => AppState::NoUsbmuxd,
+            BackendError::NoUsbmuxd => AppState::NoUsbmuxd(AppleSvc::Unknown),
             BackendError::NoDevice => AppState::NoDevice,
             BackendError::NotTrusted(m) => AppState::NotTrusted(m.clone()),
             BackendError::Locked => AppState::Error(ErrorKind::Locked),
@@ -158,7 +168,10 @@ mod tests {
     #[test]
     fn from_error_maps_all_variants() {
         use BackendError::*;
-        assert_eq!(AppState::from_error(&NoUsbmuxd), AppState::NoUsbmuxd);
+        assert_eq!(
+            AppState::from_error(&NoUsbmuxd),
+            AppState::NoUsbmuxd(AppleSvc::Unknown)
+        );
         assert_eq!(AppState::from_error(&NoDevice), AppState::NoDevice);
         assert_eq!(
             AppState::from_error(&NotTrusted("x".into())),

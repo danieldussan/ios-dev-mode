@@ -1,5 +1,5 @@
 use crate::i18n::{Key, Lang, t};
-use crate::model::{AppState, Command, Event};
+use crate::model::{AppState, AppleSvc, Command, Event};
 use crate::ui;
 use eframe::egui;
 use std::sync::mpsc::Receiver;
@@ -54,7 +54,7 @@ impl eframe::App for App {
             let _ = self.cmd_tx.send(c);
         }
 
-        if self.state == AppState::NoUsbmuxd && !self.warned_usbmuxd {
+        if self.state == AppState::NoUsbmuxd(AppleSvc::NotInstalled) && !self.warned_usbmuxd {
             self.warned_usbmuxd = true;
             let (yes, no) = (
                 t(self.lang, Key::PopupOpen).to_string(),
@@ -62,8 +62,8 @@ impl eframe::App for App {
             );
             let open = rfd::MessageDialog::new()
                 .set_level(rfd::MessageLevel::Warning)
-                .set_title(t(self.lang, Key::TitleNoUsbmuxd))
-                .set_description(t(self.lang, Key::PopupDesc))
+                .set_title(t(self.lang, Key::TitleAppleMissing))
+                .set_description(t(self.lang, Key::BodyAppleMissing))
                 .set_buttons(rfd::MessageButtons::OkCancelCustom(yes.clone(), no))
                 .show();
             if matches!(open, rfd::MessageDialogResult::Custom(s) if s == yes) {
