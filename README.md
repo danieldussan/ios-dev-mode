@@ -48,7 +48,8 @@ Desde el código:
 
 ```
 cargo run --release
-cargo run -- --mock     # probar la interfaz sin teléfono
+cargo run -- --mock             # probar la interfaz sin teléfono
+cargo run -- --mock-noreveal    # igual, pero la opción no aparece en Ajustes
 ```
 
 Flujo típico:

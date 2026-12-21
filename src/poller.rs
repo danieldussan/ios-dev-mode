@@ -549,4 +549,13 @@ mod tests {
         let (s, _) = run_cmds(b, &[Command::Activate, Command::Check]).await;
         assert!(matches!(s.last(), Some(AppState::Ready(_))));
     }
+
+    #[tokio::test(start_paused = true)]
+    async fn demo_no_reveal_shows_notoggle_then_succeeds() {
+        let b = MockBackend::demo_no_reveal();
+        let s = run_activate(&b).await;
+        assert!(s.contains(&w(Phase::NoToggle)));
+        assert!(s.contains(&w(Phase::Rebooting)) && s.contains(&w(Phase::Confirm)));
+        assert_eq!(s.last(), Some(&AppState::Success));
+    }
 }

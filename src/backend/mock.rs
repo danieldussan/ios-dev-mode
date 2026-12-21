@@ -60,13 +60,34 @@ impl MockBackend {
         self.calls.lock().unwrap().clone()
     }
 
-    pub fn demo() -> Self {
-        let dev = DeviceInfo {
+    fn demo_device() -> DeviceInfo {
+        DeviceInfo {
             name: "iPhone de prueba".into(),
             product_type: "iPhone15,2".into(),
             ios_version: "18.1".into(),
             udid: "0000-DEMO".into(),
-        };
+        }
+    }
+
+    /// Reveal fails (iOS 16/17 case): lingers on the "option not showing" screen, then the
+    /// phone reboots by itself so the rest of the flow can be seen.
+    pub fn demo_no_reveal() -> Self {
+        let ticks = |n, v| std::iter::repeat_n(Ok(v), n);
+        Self::new(Script {
+            present: ticks(8, true)
+                .chain(ticks(4, false))
+                .chain(ticks(1, true))
+                .collect(),
+            detect: [Ok(Self::demo_device())].into(),
+            status: ticks(11, false).chain(ticks(1, true)).collect(),
+            reveal: Err(BackendError::Other("mock: reveal failed".into())),
+            ..Script::default()
+        })
+        .with_delay(Duration::from_millis(600))
+    }
+
+    pub fn demo() -> Self {
+        let dev = Self::demo_device();
         Self::new(Script {
             present: [Ok(false), Ok(true)].into(),
             detect: [Ok(dev)].into(),

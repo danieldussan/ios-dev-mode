@@ -10,8 +10,10 @@ use backend::{DevModeBackend, idevice_impl::IdeviceBackend, mock::MockBackend};
 use std::sync::Arc;
 
 fn main() -> eframe::Result {
-    let mock = std::env::args().any(|a| a == "--mock");
-    let backend: Arc<dyn DevModeBackend> = if mock {
+    let has = |flag| std::env::args().any(|a| a == flag);
+    let backend: Arc<dyn DevModeBackend> = if has("--mock-noreveal") {
+        Arc::new(MockBackend::demo_no_reveal())
+    } else if has("--mock") {
         Arc::new(MockBackend::demo())
     } else {
         Arc::new(IdeviceBackend::new())
