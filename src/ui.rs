@@ -92,6 +92,12 @@ fn header(s: &AppState, lang: Lang) -> (&'static str, &'static str, Color32, Str
             AMBER,
             tr(Key::BodySettings).to_string(),
         ),
+        AppState::Waiting(Phase::NoToggle) => (
+            "⚠",
+            Key::TitleNoToggle,
+            AMBER,
+            tr(Key::BodyNoToggle).to_string(),
+        ),
         AppState::Waiting(Phase::Rebooting) => (
             "⏳",
             Key::TitleRebooting,
@@ -186,12 +192,42 @@ pub fn show(ui: &mut egui::Ui, state: &AppState, log: &[String], lang: Lang) -> 
 
 fn show_inner(ui: &mut egui::Ui, state: &AppState, log: &[String], lang: Lang) -> Option<Command> {
     let (icon, title, color, body) = header(state, lang);
+    let busy = matches!(
+        state,
+        AppState::Working(_) | AppState::Waiting(Phase::Rebooting)
+    );
     ui.add_space(12.0);
     ui.vertical_centered(|ui| {
+        if let Some((cur, _)) = progress(state).filter(|_| *state != AppState::Success) {
+            let n = (cur + 1).to_string();
+            let total = Step::ALL.len().to_string();
+            ui.label(
+                RichText::new(
+                    t(lang, Key::StepCounter)
+                        .replace("{n}", &n)
+                        .replace("{total}", &total),
+                )
+                .small()
+                .weak(),
+            );
+        }
         ui.label(RichText::new(icon).size(48.0).color(color));
         ui.label(RichText::new(title).size(24.0).strong().color(color));
         ui.add_space(6.0);
-        ui.label(RichText::new(body).size(15.0));
+        if busy {
+            ui.add(egui::Spinner::new());
+        }
+        if matches!(state, AppState::Waiting(_)) {
+            // Numbered instructions read better left-aligned inside a card.
+            egui::Frame::group(ui.style()).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.with_layout(Layout::top_down(Align::LEFT), |ui| {
+                    ui.label(RichText::new(&body).size(15.0));
+                });
+            });
+        } else {
+            ui.label(RichText::new(body).size(15.0));
+        }
     });
     ui.add_space(12.0);
 
@@ -212,13 +248,19 @@ fn show_inner(ui: &mut egui::Ui, state: &AppState, log: &[String], lang: Lang) -
     let (label, cmd) = main_button(state);
     let label = t(lang, label);
     let mut out = None;
+    // While waiting for the phone, "Verify now" is useless outside the Confirm step: the
+    // watcher polls by itself, and a button invites skipping steps.
+    let show_main = !matches!(state, AppState::Waiting(p) if *p != Phase::Confirm);
     ui.vertical_centered(|ui| {
-        let main = ui.add_enabled(
-            cmd.is_some(),
-            egui::Button::new(RichText::new(label).size(18.0)).min_size(egui::vec2(200.0, 40.0)),
-        );
-        if main.clicked() {
-            out = cmd;
+        if show_main {
+            let main = ui.add_enabled(
+                cmd.is_some(),
+                egui::Button::new(RichText::new(label).size(18.0))
+                    .min_size(egui::vec2(200.0, 40.0)),
+            );
+            if main.clicked() {
+                out = cmd;
+            }
         }
         if matches!(state, AppState::Waiting(_)) && ui.button(t(lang, Key::Cancel)).clicked() {
             out = Some(Command::Check);

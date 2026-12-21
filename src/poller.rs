@@ -145,9 +145,10 @@ async fn watch(
     rx: &mut UnboundedReceiver<Command>,
     emit: Emit<'_>,
     mut force: bool,
+    start: Phase,
 ) -> Option<Command> {
     let end = Instant::now() + cfg.watch_cap;
-    let mut phase = Phase::Settings;
+    let mut phase = start;
     state(emit, AppState::Waiting(phase));
     let (mut gone, mut last_err) = (false, String::new());
     let mut last_accept: Option<Instant> = None;
@@ -170,8 +171,12 @@ async fn watch(
                     return None;
                 }
                 Ok(false) => {
-                    next = if gone || force {
+                    // Confirm only after a real reboot: "Verify now" must never skip it, or the
+                    // user waits for a dialog the phone will not show.
+                    next = if gone {
                         Phase::Confirm
+                    } else if phase == Phase::NoToggle {
+                        Phase::NoToggle
                     } else {
                         Phase::Settings
                     };
@@ -217,6 +222,11 @@ pub async fn activate(
         state(emit, AppState::from_error(&r.unwrap_err()));
         return None;
     }
+    let start = if r.is_ok() {
+        Phase::Settings
+    } else {
+        Phase::NoToggle
+    };
     if r.is_ok() {
         state(emit, AppState::Working(Step::Enable));
         let r = b.enable().await;
@@ -226,7 +236,7 @@ pub async fn activate(
             return None;
         }
     }
-    watch(b, cfg, rx, emit, false).await
+    watch(b, cfg, rx, emit, false, start).await
 }
 
 pub async fn run_worker(
@@ -247,7 +257,7 @@ pub async fn run_worker(
         pending = match cmd {
             Command::Check => check(&*b, &cfg, &mut rx, &emit).await,
             Command::Activate => activate(&*b, &cfg, &mut rx, &emit).await,
-            Command::Verify => watch(&*b, &cfg, &mut rx, &emit, true).await,
+            Command::Verify => watch(&*b, &cfg, &mut rx, &emit, true, Phase::Settings).await,
         };
     }
 }
@@ -471,7 +481,8 @@ mod tests {
             ..Script::default()
         });
         let s = run_activate(&b).await;
-        assert!(s.contains(&w(Phase::Settings)));
+        assert!(s.contains(&w(Phase::NoToggle)));
+        assert!(!s.contains(&w(Phase::Settings)));
         assert_eq!(s.last(), Some(&AppState::Success));
         assert!(!b.calls().contains(&"enable"));
     }
@@ -502,7 +513,7 @@ mod tests {
     }
 
     #[tokio::test(start_paused = true)]
-    async fn verify_forces_detect_and_accept() {
+    async fn verify_without_reboot_does_not_skip_to_confirm() {
         let b = MockBackend::new(Script {
             present: [Ok(true)].into(),
             status: [Ok(false)].into(),
@@ -510,8 +521,8 @@ mod tests {
         });
         // Channel closes after the forced first tick, ending the watcher.
         let (s, calls) = run_cmds(b, &[Command::Verify]).await;
-        assert_eq!(s.last(), Some(&w(Phase::Confirm)));
-        assert!(calls.contains(&"detect") && calls.contains(&"accept"));
+        assert_eq!(s.last(), Some(&w(Phase::Settings)));
+        assert!(calls.contains(&"detect") && !calls.contains(&"accept"));
     }
 
     #[tokio::test(start_paused = true)]

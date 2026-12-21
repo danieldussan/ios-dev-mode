@@ -71,9 +71,9 @@ strings! {
     BtnActivate => ["Activar", "Activate", "Ativar"],
     BtnWorking => ["Trabajando…", "Working…", "Trabalhando…"],
     BtnVerifyNow => [
-        "Ya reinicié / Verificar ahora",
-        "I restarted / Check now",
-        "Já reiniciei / Verificar agora"
+        "Ya confirmé / Verificar ahora",
+        "I confirmed / Check now",
+        "Já confirmei / Verificar agora"
     ],
     Cancel => ["Cancelar", "Cancel", "Cancelar"],
     Details => ["Detalles", "Details", "Detalhes"],
@@ -120,9 +120,9 @@ strings! {
         "Falta o iTunes ou o Apple Devices"
     ],
     BodyAppleMissing => [
-        "Windows necesita los controladores de Apple para ver el iPhone. Instala iTunes o Apple Devices desde la web de Apple, reinicia el PC y toca Reintentar.",
-        "Windows needs Apple's drivers to see the iPhone. Install iTunes or Apple Devices from Apple's website, restart the PC and tap Retry.",
-        "O Windows precisa dos drivers da Apple para ver o iPhone. Instale o iTunes ou o Apple Devices pelo site da Apple, reinicie o PC e toque em Tentar novamente."
+        "Windows necesita los controladores de Apple para ver el iPhone. Instala Apple Devices (Microsoft Store) o iTunes; si uno no te funciona, prueba el otro. Reinicia el PC y toca Reintentar.",
+        "Windows needs Apple's drivers to see the iPhone. Install Apple Devices (Microsoft Store) or iTunes; if one does not work, try the other. Restart the PC and tap Retry.",
+        "O Windows precisa dos drivers da Apple para ver o iPhone. Instale o Apple Devices (Microsoft Store) ou o iTunes; se um não funcionar, tente o outro. Reinicie o PC e toque em Tentar novamente."
     ],
     TitleAppleStopped => [
         "Servicio de Apple detenido",
@@ -130,11 +130,16 @@ strings! {
         "Serviço da Apple parado"
     ],
     BodyAppleStopped => [
-        "iTunes está instalado, pero su servicio «Apple Mobile Device Service» no está activo. Reinicia el PC o abre Servicios (services.msc), inicia ese servicio y toca Reintentar.",
-        "iTunes is installed, but its \"Apple Mobile Device Service\" is not running. Restart the PC or open Services (services.msc), start that service and tap Retry.",
-        "O iTunes está instalado, mas o serviço \"Apple Mobile Device Service\" não está ativo. Reinicie o PC ou abra Serviços (services.msc), inicie esse serviço e toque em Tentar novamente."
+        "Apple Devices o iTunes está instalado, pero su servicio «Apple Mobile Device Service» no está activo. Reinicia el PC o abre Servicios (services.msc), inicia ese servicio y toca Reintentar.",
+        "Apple Devices or iTunes is installed, but its \"Apple Mobile Device Service\" is not running. Restart the PC or open Services (services.msc), start that service and tap Retry.",
+        "O Apple Devices ou o iTunes está instalado, mas o serviço \"Apple Mobile Device Service\" não está ativo. Reinicie o PC ou abra Serviços (services.msc), inicie esse serviço e toque em Tentar novamente."
     ],
-    PopupOpen => ["Abrir página de Apple", "Open Apple's page", "Abrir página da Apple"],
+    PopupDevices => [
+        "Apple Devices (recomendado)",
+        "Apple Devices (recommended)",
+        "Apple Devices (recomendado)"
+    ],
+    PopupItunes => ["iTunes", "iTunes", "iTunes"],
     PopupClose => ["Cerrar", "Close", "Fechar"],
     TitleNoDevice => ["No hay iPhone", "No iPhone found", "Nenhum iPhone"],
     BodyNoDevice => [
@@ -173,15 +178,26 @@ strings! {
         "Ative em Ajustes"
     ],
     BodySettings => [
-        "Abre Ajustes > Privacidad y seguridad > Modo de desarrollador, actívalo y toca Reiniciar cuando el iPhone te lo pida.",
-        "Open Settings > Privacy & Security > Developer Mode, turn it on and tap Restart when the iPhone asks.",
-        "Abra Ajustes > Privacidade e Segurança > Modo de Desenvolvedor, ative-o e toque em Reiniciar quando o iPhone pedir."
+        "Hazlo en el iPhone, sin desconectar el cable:\n1. Abre Ajustes.\n2. Entra en Privacidad y seguridad y baja hasta el final.\n3. Toca Modo de desarrollador y actívalo.\n4. Toca Reiniciar cuando el iPhone te lo pida.",
+        "Do this on the iPhone, without unplugging the cable:\n1. Open Settings.\n2. Go to Privacy & Security and scroll to the bottom.\n3. Tap Developer Mode and turn it on.\n4. Tap Restart when the iPhone asks.",
+        "Faça no iPhone, sem desconectar o cabo:\n1. Abra Ajustes.\n2. Entre em Privacidade e Segurança e role até o final.\n3. Toque em Modo de Desenvolvedor e ative-o.\n4. Toque em Reiniciar quando o iPhone pedir."
     ],
+    TitleNoToggle => [
+        "La opción aún no aparece",
+        "The option is not showing yet",
+        "A opção ainda não aparece"
+    ],
+    BodyNoToggle => [
+        "La app no pudo mostrar el interruptor en tu iPhone (suele pasar con iOS 16 y 17).\n1. Mira en Ajustes > Privacidad y seguridad, al final de la pantalla.\n2. Si aparece Modo de desarrollador, actívalo y reinicia.\n3. Si no aparece, conecta el iPhone una vez a Xcode en un Mac (en ese Mac aparece). Sin Mac, esta app no puede mostrarlo en tu versión de iOS.\nNo uses «Verificar»: esta pantalla avanza sola cuando el iPhone se reinicia.",
+        "The app could not reveal the switch on your iPhone (common on iOS 16 and 17).\n1. Look in Settings > Privacy & Security, at the bottom of the screen.\n2. If Developer Mode is there, turn it on and restart.\n3. If not, connect the iPhone once to Xcode on a Mac (it appears there). Without a Mac, this app cannot reveal it on your iOS version.\nThis screen moves on by itself when the iPhone restarts.",
+        "O app não conseguiu mostrar o interruptor no seu iPhone (comum no iOS 16 e 17).\n1. Veja em Ajustes > Privacidade e Segurança, no fim da tela.\n2. Se Modo de Desenvolvedor aparecer, ative-o e reinicie.\n3. Se não, conecte o iPhone uma vez ao Xcode em um Mac (ele aparece lá). Sem Mac, este app não consegue mostrá-lo na sua versão do iOS.\nEsta tela avança sozinha quando o iPhone reiniciar."
+    ],
+    StepCounter => ["Paso {n} de {total}", "Step {n} of {total}", "Passo {n} de {total}"],
     TitleRebooting => ["Reiniciando...", "Restarting...", "Reiniciando..."],
     BodyRebooting => [
-        "Espera a que el iPhone vuelva a encender. La conexión regresa sola.",
-        "Wait for the iPhone to turn back on. The connection returns on its own.",
-        "Aguarde o iPhone ligar novamente. A conexão volta sozinha."
+        "Espera a que el iPhone vuelva a encender. No hagas nada más: la conexión regresa sola.",
+        "Wait for the iPhone to turn back on. Do nothing else: the connection returns on its own.",
+        "Aguarde o iPhone ligar novamente. Não faça mais nada: a conexão volta sozinha."
     ],
     TitleLocked => [
         "Desbloquea el iPhone",
@@ -199,9 +215,9 @@ strings! {
         "Falta sua confirmação"
     ],
     BodyConfirm => [
-        "Confirma en el iPhone: toca Activar e ingresa tu código",
-        "Confirm on the iPhone: tap Turn On and enter your passcode",
-        "Confirme no iPhone: toque em Ativar e digite seu código"
+        "En el iPhone aparece «¿Activar Modo de desarrollador?».\n1. Toca Activar.\n2. Ingresa tu código.\nSi no ves el aviso, ve a Ajustes > Privacidad y seguridad > Modo de desarrollador.",
+        "The iPhone shows \"Turn On Developer Mode?\".\n1. Tap Turn On.\n2. Enter your passcode.\nIf you do not see it, go to Settings > Privacy & Security > Developer Mode.",
+        "O iPhone mostra \"Ativar Modo de Desenvolvedor?\".\n1. Toque em Ativar.\n2. Digite seu código.\nSe não vir o aviso, vá em Ajustes > Privacidade e Segurança > Modo de Desenvolvedor."
     ],
     TitleSuccess => [
         "Modo desarrollador activo",

@@ -65,6 +65,8 @@ impl Step {
 pub enum Phase {
     /// User must enable Developer Mode in Settings and restart.
     Settings,
+    /// Reveal failed: the Developer Mode switch may not exist in Settings yet.
+    NoToggle,
     Rebooting,
     /// Phone is back but locked.
     Locked,
@@ -77,6 +79,7 @@ impl Phase {
     pub fn step(self) -> Step {
         match self {
             Phase::Settings => Step::Enable,
+            Phase::NoToggle => Step::Reveal,
             Phase::Rebooting => Step::Reboot,
             Phase::Locked => Step::Reconnect,
             Phase::Confirm => Step::Confirm,

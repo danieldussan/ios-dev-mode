@@ -6,6 +6,7 @@ use std::sync::mpsc::Receiver;
 use tokio::sync::mpsc::UnboundedSender;
 
 const ITUNES_URL: &str = "https://www.apple.com/itunes/";
+const DEVICES_URL: &str = "https://apps.microsoft.com/detail/9np83lwlpz9k";
 
 pub struct App {
     pub state: AppState,
@@ -56,18 +57,30 @@ impl eframe::App for App {
 
         if self.state == AppState::NoUsbmuxd(AppleSvc::NotInstalled) && !self.warned_usbmuxd {
             self.warned_usbmuxd = true;
-            let (yes, no) = (
-                t(self.lang, Key::PopupOpen).to_string(),
+            let (devices, itunes, close) = (
+                t(self.lang, Key::PopupDevices).to_string(),
+                t(self.lang, Key::PopupItunes).to_string(),
                 t(self.lang, Key::PopupClose).to_string(),
             );
-            let open = rfd::MessageDialog::new()
+            let pick = rfd::MessageDialog::new()
                 .set_level(rfd::MessageLevel::Warning)
                 .set_title(t(self.lang, Key::TitleAppleMissing))
                 .set_description(t(self.lang, Key::BodyAppleMissing))
-                .set_buttons(rfd::MessageButtons::OkCancelCustom(yes.clone(), no))
+                .set_buttons(rfd::MessageButtons::YesNoCancelCustom(
+                    devices.clone(),
+                    itunes.clone(),
+                    close,
+                ))
                 .show();
-            if matches!(open, rfd::MessageDialogResult::Custom(s) if s == yes) {
-                ui.ctx().open_url(egui::OpenUrl::new_tab(ITUNES_URL));
+            if let rfd::MessageDialogResult::Custom(s) = pick {
+                let url = if s == devices {
+                    DEVICES_URL
+                } else if s == itunes {
+                    ITUNES_URL
+                } else {
+                    return;
+                };
+                ui.ctx().open_url(egui::OpenUrl::new_tab(url));
             }
         }
     }
