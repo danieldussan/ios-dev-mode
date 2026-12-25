@@ -104,7 +104,7 @@ pub async fn check(
                     &mut last_err,
                     "Check: locked (PasswordProtected)".into(),
                 );
-                state(emit, AppState::Waiting(Phase::Locked));
+                state(emit, AppState::PhoneLocked);
                 last_shown = None;
                 if Instant::now() >= end {
                     state(emit, AppState::Error(ErrorKind::WatchTimeout));
@@ -114,8 +114,12 @@ pub async fn check(
                     return next;
                 }
             }
-            // Daemon/phone absent: show the screen once, keep retrying until it returns.
-            Err(e @ (BackendError::NoUsbmuxd | BackendError::NoDevice)) => {
+            // Daemon/phone absent or "Trust" not tapped yet: show the screen once and keep
+            // retrying, so the user never has to come back and press a button.
+            Err(
+                e
+                @ (BackendError::NoUsbmuxd | BackendError::NoDevice | BackendError::NotTrusted(_)),
+            ) => {
                 note(emit, &mut last_err, format!("Check: {e}"));
                 if last_shown.as_ref() != Some(&e) {
                     let s = check_error(b, &e).await;
@@ -339,7 +343,7 @@ mod tests {
             ..Script::default()
         });
         let s = run_check(&b).await;
-        assert!(s.contains(&w(Phase::Locked)));
+        assert!(s.contains(&AppState::PhoneLocked));
         assert!(!s.iter().any(|x| matches!(x, AppState::Error(_))));
         assert_eq!(s.last(), Some(&AppState::Success));
     }
@@ -382,6 +386,20 @@ mod tests {
                 .any(|x| matches!(x, AppState::Error(_) | AppState::NoUsbmuxd(_)))
         );
         assert_eq!(s.last(), Some(&AppState::Success));
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn check_continues_by_itself_after_trust() {
+        let no = BackendError::NotTrusted("pairing".into());
+        let b = MockBackend::new(Script {
+            detect: [Err(no.clone()), Err(no), Ok(dev("18.1"))].into(),
+            status: [Ok(false)].into(),
+            ..Script::default()
+        });
+        let s = run_check(&b).await;
+        let n = s.iter().filter(|x| matches!(x, AppState::NotTrusted(_)));
+        assert_eq!(n.count(), 1);
+        assert!(matches!(s.last(), Some(AppState::Ready(_))));
     }
 
     #[tokio::test(start_paused = true)]

@@ -1,6 +1,7 @@
+use crate::guide::{self, Scene, stepper};
 use crate::i18n::{Key, Lang, t};
 use crate::model::{AppState, AppleSvc, Command, ErrorKind, Phase, Step};
-use eframe::egui::{self, Align, Color32, Layout, ProgressBar, RichText};
+use eframe::egui::{self, Align, Color32, Layout, RichText};
 
 const GREEN: Color32 = Color32::from_rgb(46, 160, 67);
 const RED: Color32 = Color32::from_rgb(214, 59, 59);
@@ -12,24 +13,13 @@ pub fn main_button(s: &AppState) -> (Key, Option<Command>) {
             (Key::BtnVerify, Some(Command::Check))
         }
         AppState::NoUsbmuxd(_)
+        | AppState::PhoneLocked
         | AppState::NoDevice
         | AppState::NotTrusted(_)
         | AppState::Error(_) => (Key::BtnRetry, Some(Command::Check)),
         AppState::Ready(_) => (Key::BtnActivate, Some(Command::Activate)),
         AppState::Working(_) => (Key::BtnWorking, None),
         AppState::Waiting(_) => (Key::BtnVerifyNow, Some(Command::Verify)),
-    }
-}
-
-pub fn step_label(s: Step) -> Key {
-    match s {
-        Step::Detect => Key::StepDetect,
-        Step::Reveal => Key::StepReveal,
-        Step::Enable => Key::StepEnable,
-        Step::Reboot => Key::StepReboot,
-        Step::Reconnect => Key::StepReconnect,
-        Step::Accept => Key::StepAccept,
-        Step::Confirm => Key::StepConfirm,
     }
 }
 
@@ -74,17 +64,17 @@ fn header(s: &AppState, lang: Lang) -> (&'static str, &'static str, Color32, Str
                 .replace("{model}", &d.product_type)
                 .replace("{v}", &d.ios_version),
         ),
-        AppState::Working(Step::Reconnect) => (
-            "⏳",
-            Key::TitleWorking,
-            AMBER,
-            tr(Key::BodyUnlockPhone).to_string(),
-        ),
         AppState::Working(_) => (
             "⏳",
             Key::TitleWorking,
             AMBER,
             tr(Key::BodyDontUnplug).to_string(),
+        ),
+        AppState::PhoneLocked => (
+            "🔒",
+            Key::TitleLocked,
+            AMBER,
+            tr(Key::BodyPhoneLocked).to_string(),
         ),
         AppState::Waiting(Phase::Settings) => (
             "👆",
@@ -139,16 +129,15 @@ fn header(s: &AppState, lang: Lang) -> (&'static str, &'static str, Color32, Str
     (icon, t(lang, title), color, body)
 }
 
-/// Fraction of steps done, for the progress bar. None = hide the bar.
-fn progress(s: &AppState) -> Option<(usize, f32)> {
-    let cur = match s {
-        AppState::Working(Step::Detect) => return None,
-        AppState::Working(st) => st.index(),
-        AppState::Waiting(p) => p.step().index(),
-        AppState::Success => Step::ALL.len(),
-        _ => return None,
-    };
-    Some((cur, cur as f32 / Step::ALL.len() as f32))
+/// Stage of the four-step progress line. None = the flow has not started.
+fn stage(s: &AppState) -> Option<usize> {
+    match s {
+        AppState::Working(Step::Detect) => None,
+        AppState::Working(_) => Some(0),
+        AppState::Waiting(p) => Some(p.stage()),
+        AppState::Success => Some(4),
+        _ => None,
+    }
 }
 
 const GITHUB_URL: &str = "https://github.com/danieldussan";
@@ -192,59 +181,45 @@ pub fn show(ui: &mut egui::Ui, state: &AppState, log: &[String], lang: Lang) -> 
 
 fn show_inner(ui: &mut egui::Ui, state: &AppState, log: &[String], lang: Lang) -> Option<Command> {
     let (icon, title, color, body) = header(state, lang);
-    let busy = matches!(
-        state,
-        AppState::Working(_) | AppState::Waiting(Phase::Rebooting)
-    );
-    ui.add_space(12.0);
+    let scene = Scene::of(state);
+    ui.add_space(8.0);
+    if let Some(stage) = stage(state) {
+        stepper::show(ui, stage, lang);
+    }
     ui.vertical_centered(|ui| {
-        if let Some((cur, _)) = progress(state).filter(|_| *state != AppState::Success) {
-            let n = (cur + 1).to_string();
-            let total = Step::ALL.len().to_string();
-            ui.label(
-                RichText::new(
-                    t(lang, Key::StepCounter)
-                        .replace("{n}", &n)
-                        .replace("{total}", &total),
-                )
-                .small()
-                .weak(),
-            );
-        }
-        ui.label(RichText::new(icon).size(48.0).color(color));
-        ui.label(RichText::new(title).size(24.0).strong().color(color));
         ui.add_space(6.0);
-        if busy {
+        if scene.is_none() {
+            ui.label(RichText::new(icon).size(48.0).color(color));
+        }
+        ui.label(RichText::new(title).size(22.0).strong().color(color));
+        ui.add_space(6.0);
+        if let Some(scene) = scene {
+            guide::show(ui, scene, lang);
+        } else if matches!(state, AppState::Working(_)) {
             ui.add(egui::Spinner::new());
         }
-        if matches!(state, AppState::Waiting(_)) {
+        ui.add_space(6.0);
+        // When the drawing already says it, the written version stays one click away.
+        // A failed reveal or an error needs its explanation in sight.
+        let written_on_demand = matches!(state, AppState::Waiting(p) if *p != Phase::NoToggle);
+        if written_on_demand {
+            egui::CollapsingHeader::new(t(lang, Key::WrittenSteps))
+                .id_salt("written")
+                .show(ui, |ui| ui.label(RichText::new(&body).size(15.0)));
+        } else if matches!(state, AppState::Waiting(Phase::NoToggle)) {
             // Numbered instructions read better left-aligned inside a card.
             egui::Frame::group(ui.style()).show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.with_layout(Layout::top_down(Align::LEFT), |ui| {
-                    ui.label(RichText::new(&body).size(15.0));
+                    ui.label(RichText::new(&body).size(14.0));
                 });
             });
         } else {
             ui.label(RichText::new(body).size(15.0));
         }
     });
-    ui.add_space(12.0);
+    ui.add_space(8.0);
 
-    if let Some((cur, frac)) = progress(state) {
-        for st in Step::ALL {
-            let (mark, c) = match st.index().cmp(&cur) {
-                std::cmp::Ordering::Less => ("✔", GREEN),
-                std::cmp::Ordering::Equal if *state != AppState::Success => ("▶", AMBER),
-                _ => ("○", Color32::GRAY),
-            };
-            ui.label(RichText::new(format!("{mark}  {}", t(lang, step_label(st)))).color(c));
-        }
-        ui.add_space(6.0);
-        ui.add(ProgressBar::new(frac));
-    }
-
-    ui.add_space(12.0);
     let (label, cmd) = main_button(state);
     let label = t(lang, label);
     let mut out = None;

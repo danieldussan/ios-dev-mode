@@ -78,25 +78,31 @@ strings! {
     Cancel => ["Cancelar", "Cancel", "Cancelar"],
     Details => ["Detalles", "Details", "Detalhes"],
 
-    StepDetect => ["Detectar iPhone", "Detect iPhone", "Detectar iPhone"],
-    StepReveal => [
-        "Mostrar opción en Ajustes",
-        "Show option in Settings",
-        "Mostrar opção em Ajustes"
-    ],
-    StepEnable => [
-        "Activar el modo en Ajustes",
-        "Turn it on in Settings",
-        "Ativar o modo em Ajustes"
-    ],
-    StepReboot => [
-        "Reiniciar cuando el iPhone lo pida",
-        "Restart when the iPhone asks",
-        "Reiniciar quando o iPhone pedir"
-    ],
-    StepReconnect => ["Reconexión", "Reconnection", "Reconexão"],
-    StepAccept => ["Enviar confirmación", "Send confirmation", "Enviar confirmação"],
-    StepConfirm => ["Confirmar en el iPhone", "Confirm on the iPhone", "Confirmar no iPhone"],
+    StageSettings => ["Ajustes", "Settings", "Ajustes"],
+    StageRestart => ["Reinicio", "Restart", "Reinício"],
+    StageUnlock => ["Desbloqueo", "Unlock", "Desbloqueio"],
+    StageConfirm => ["Confirmar", "Confirm", "Confirmar"],
+    WrittenSteps => ["Ver pasos escritos", "Show written steps", "Ver passos escritos"],
+    CapPlug => ["Conecta el cable", "Plug in the cable", "Conecte o cabo"],
+    CapPasscode => ["Desbloquea con tu código", "Unlock with your passcode", "Desbloqueie com seu código"],
+    CapTrust => ["Toca Confiar", "Tap Trust", "Toque em Confiar"],
+    CapOpenSettings => ["Abre Ajustes", "Open Settings", "Abra Ajustes"],
+    CapPrivacy => ["Privacidad y seguridad", "Privacy & Security", "Privacidade e Segurança"],
+    CapDevMode => ["Baja hasta Modo de desarrollador", "Scroll down to Developer Mode", "Role até Modo de Desenvolvedor"],
+    CapSwitchOn => ["Activa el interruptor", "Turn the switch on", "Ative o botão"],
+    CapRestart => ["Toca Reiniciar", "Tap Restart", "Toque em Reiniciar"],
+    CapWait => ["Espera, no desconectes", "Wait, keep it plugged in", "Aguarde, não desconecte"],
+    CapTurnOn => ["Toca Activar", "Tap Turn On", "Toque em Ativar"],
+    CapDone => ["¡Listo!", "Done!", "Pronto!"],
+    IosSettings => ["Ajustes", "Settings", "Ajustes"],
+    IosPrivacy => ["Privacidad y seguridad", "Privacy & Security", "Privacidade e Segurança"],
+    IosDevMode => ["Modo de desarrollador", "Developer Mode", "Modo de Desenvolvedor"],
+    IosTrustTitle => ["¿Confiar?", "Trust?", "Confiar?"],
+    IosTrust => ["Confiar", "Trust", "Confiar"],
+    IosDontTrust => ["No confiar", "Don't Trust", "Não confiar"],
+    IosCancel => ["Cancelar", "Cancel", "Cancelar"],
+    IosRestart => ["Reiniciar", "Restart", "Reiniciar"],
+    IosTurnOn => ["Activar", "Turn On", "Ativar"],
 
     TitleIdle => ["Listo para verificar", "Ready to check", "Pronto para verificar"],
     BodyIdle => [
@@ -143,15 +149,15 @@ strings! {
     PopupClose => ["Cerrar", "Close", "Fechar"],
     TitleNoDevice => ["No hay iPhone", "No iPhone found", "Nenhum iPhone"],
     BodyNoDevice => [
-        "Conecta tu iPhone por USB, desbloquéalo y toca Confiar",
-        "Connect your iPhone via USB, unlock it and tap Trust",
-        "Conecte seu iPhone por USB, desbloqueie-o e toque em Confiar"
+        "Conecta tu iPhone por USB, desbloquéalo y toca Confiar. Se detecta solo.",
+        "Connect your iPhone via USB, unlock it and tap Trust. It is detected on its own.",
+        "Conecte seu iPhone por USB, desbloqueie-o e toque em Confiar. É detectado sozinho."
     ],
     TitleNotTrusted => ["iPhone sin confianza", "iPhone not trusted", "iPhone não confiável"],
     BodyNotTrusted => [
-        "Toca Confiar en el iPhone y vuelve a intentar",
-        "Tap Trust on the iPhone and try again",
-        "Toque em Confiar no iPhone e tente novamente"
+        "Toca Confiar en el iPhone. Esta pantalla sigue sola.",
+        "Tap Trust on the iPhone. This screen continues on its own.",
+        "Toque em Confiar no iPhone. Esta tela continua sozinha."
     ],
     TitleNotNeeded => ["No es necesario", "Not needed", "Não é necessário"],
     BodyNotNeeded => [
@@ -161,12 +167,11 @@ strings! {
     ],
     TitleReady => ["iPhone detectado", "iPhone detected", "iPhone detectado"],
     BodyReady => [
-        "{name} · {model} · iOS {v}\nEl modo desarrollador está desactivado.",
-        "{name} · {model} · iOS {v}\nDeveloper Mode is off.",
-        "{name} · {model} · iOS {v}\nO modo de desenvolvedor está desativado."
+        "{name} · {model} · iOS {v}\nEl modo desarrollador está desactivado.\nToca Activar y sigue los dibujos.",
+        "{name} · {model} · iOS {v}\nDeveloper Mode is off.\nTap Activate and follow the drawings.",
+        "{name} · {model} · iOS {v}\nO modo de desenvolvedor está desativado.\nToque em Ativar e siga os desenhos."
     ],
     TitleWorking => ["Trabajando…", "Working…", "Trabalhando…"],
-    BodyUnlockPhone => ["Desbloquea tu iPhone", "Unlock your iPhone", "Desbloqueie seu iPhone"],
     BodyDontUnplug => [
         "No desconectes el cable.",
         "Do not unplug the cable.",
@@ -192,7 +197,6 @@ strings! {
         "The app could not reveal the switch on your iPhone (common on iOS 16 and 17).\n1. Look in Settings > Privacy & Security, at the bottom of the screen.\n2. If Developer Mode is there, turn it on and restart.\n3. If not, connect the iPhone once to Xcode on a Mac (it appears there). Without a Mac, this app cannot reveal it on your iOS version.\nThis screen moves on by itself when the iPhone restarts.",
         "O app não conseguiu mostrar o interruptor no seu iPhone (comum no iOS 16 e 17).\n1. Veja em Ajustes > Privacidade e Segurança, no fim da tela.\n2. Se Modo de Desenvolvedor aparecer, ative-o e reinicie.\n3. Se não, conecte o iPhone uma vez ao Xcode em um Mac (ele aparece lá). Sem Mac, este app não consegue mostrá-lo na sua versão do iOS.\nEsta tela avança sozinha quando o iPhone reiniciar."
     ],
-    StepCounter => ["Paso {n} de {total}", "Step {n} of {total}", "Passo {n} de {total}"],
     TitleRebooting => ["Reiniciando...", "Restarting...", "Reiniciando..."],
     BodyRebooting => [
         "Espera a que el iPhone vuelva a encender. No hagas nada más: la conexión regresa sola.",
@@ -208,6 +212,11 @@ strings! {
         "Después de reiniciar, el iPhone necesita tu código. Ingrésalo en el iPhone y esta pantalla seguirá sola.",
         "After restarting, the iPhone needs your passcode. Enter it on the iPhone and this screen will continue on its own.",
         "Após reiniciar, o iPhone precisa do seu código. Digite-o no iPhone e esta tela continuará sozinha."
+    ],
+    BodyPhoneLocked => [
+        "Ingresa tu código en el iPhone. Esta pantalla sigue sola.",
+        "Enter your passcode on the iPhone. This screen continues on its own.",
+        "Digite seu código no iPhone. Esta tela continua sozinha."
     ],
     TitleConfirm => [
         "Falta tu confirmación",

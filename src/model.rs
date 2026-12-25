@@ -38,26 +38,7 @@ pub enum Step {
     Detect,
     Reveal,
     Enable,
-    Reboot,
-    Reconnect,
     Accept,
-    Confirm,
-}
-
-impl Step {
-    pub const ALL: [Step; 7] = [
-        Step::Detect,
-        Step::Reveal,
-        Step::Enable,
-        Step::Reboot,
-        Step::Reconnect,
-        Step::Accept,
-        Step::Confirm,
-    ];
-
-    pub fn index(self) -> usize {
-        self as usize
-    }
 }
 
 /// What the user-facing watcher currently believes is happening on the phone.
@@ -75,14 +56,13 @@ pub enum Phase {
 }
 
 impl Phase {
-    /// Wizard step highlighted for this phase.
-    pub fn step(self) -> Step {
+    /// Stage highlighted in the progress line.
+    pub fn stage(self) -> usize {
         match self {
-            Phase::Settings => Step::Enable,
-            Phase::NoToggle => Step::Reveal,
-            Phase::Rebooting => Step::Reboot,
-            Phase::Locked => Step::Reconnect,
-            Phase::Confirm => Step::Confirm,
+            Phase::Settings | Phase::NoToggle => 0,
+            Phase::Rebooting => 1,
+            Phase::Locked => 2,
+            Phase::Confirm => 3,
         }
     }
 }
@@ -111,6 +91,8 @@ pub enum AppState {
     NoUsbmuxd(AppleSvc),
     NoDevice,
     NotTrusted(String),
+    /// Locked before anything started (not the post-restart unlock of the flow).
+    PhoneLocked,
     /// iOS version string, major < 16
     NotNeeded(String),
     /// Detected, Developer Mode OFF
